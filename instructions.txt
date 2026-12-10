@@ -1,10 +1,4 @@
-Vytvoř webovou aplikaci s využitím node.js dle následujících požadavků + pridat text z výstupu úkolu 5
-
-//mozna bude potreba prihlasit se pod jinym githubem
-
-//command: Set-ExecutionPolicy RemoteSigned - scope CurrentUser
-//v chatu potom dát "Vytvoř aplikaci dle instructions.txt"
-//odssouhlasit vše, pokud nefunguje, napsat mu ať opraví
+Vytvoř webovou aplikaci s využitím node.js dle následujících požadavků
 
 ==================== VÝSTUP ÚKOLU 5 ====================
 
