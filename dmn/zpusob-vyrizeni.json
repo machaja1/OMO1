@@ -1,0 +1,19 @@
+{
+  "klic": "zpusob-vyrizeni",
+  "nazev": "Způsob vyřízení",
+  "vstupy": [
+    { "nazev": "duvod", "popis": "Důvod", "typ": "enum", "hodnoty": ["vada", "velikost", "nechce"] },
+    { "nazev": "pozadavek", "popis": "Požadavek", "typ": "enum", "hodnoty": ["peníze", "výměna"] },
+    { "nazev": "zboziNenosene", "popis": "Nenošené", "typ": "bool" },
+    { "nazev": "dniOdNakupu", "popis": "Dní od nákupu", "typ": "cislo" }
+  ],
+  "vystup": { "nazev": "zpusobVyrizeni", "popis": "Způsob vyřízení", "hodnoty": ["Reklamace vady", "Vratka", "Výměna zboží", "Zamítnout"] },
+  "pravidla": [
+    { "id": "ZV-1", "kdyz": { "duvod": "vada", "dniOdNakupu": "<=730" }, "pak": "Reklamace vady", "popis": "Vada byla uplatněna do 730 dní od nákupu." },
+    { "id": "ZV-2", "kdyz": { "duvod": "vada" }, "pak": "Zamítnout", "popis": "Od nákupu uplynulo více než 730 dní, lhůta pro uplatnění vady již skončila." },
+    { "id": "ZV-3", "kdyz": { "zboziNenosene": false }, "pak": "Zamítnout", "popis": "Zboží bez vady lze vyměnit nebo vrátit jen nenošené." },
+    { "id": "ZV-4", "kdyz": { "pozadavek": "peníze", "dniOdNakupu": "<=30" }, "pak": "Vratka", "popis": "Nenošené zboží lze do 30 dní od nákupu vrátit za peníze." },
+    { "id": "ZV-5", "kdyz": { "dniOdNakupu": "<=90" }, "pak": "Výměna zboží", "popis": "Nenošené zboží lze do 90 dní od nákupu vyměnit." },
+    { "id": "ZV-6", "kdyz": {}, "pak": "Zamítnout", "popis": "Od nákupu uplynulo více než 90 dní, lhůta pro výměnu zboží již skončila." }
+  ]
+}

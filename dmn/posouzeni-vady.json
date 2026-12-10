@@ -1,0 +1,17 @@
+{
+  "klic": "posouzeni-vady",
+  "nazev": "Posouzení vady",
+  "vstupy": [
+    { "nazev": "kategorieVady", "popis": "Kategorie vady", "typ": "enum", "hodnoty": ["výrobní vada", "neurčitelná", "nesprávné užívání", "opotřebení"] },
+    { "nazev": "dniOdNakupu", "popis": "Dní od nákupu", "typ": "cislo" }
+  ],
+  "vystup": { "nazev": "vysledekPosouzeni", "popis": "Výsledek posouzení", "hodnoty": ["Uznat", "Sporné", "Návrh zamítnout"] },
+  "pravidla": [
+    { "id": "PV-1", "kdyz": { "kategorieVady": "výrobní vada" }, "pak": "Uznat", "popis": "Výrobní vada se uznává vždy." },
+    { "id": "PV-2", "kdyz": { "kategorieVady": "neurčitelná", "dniOdNakupu": "<365" }, "pak": "Uznat", "popis": "Neurčitelná vada v prvním roce od nákupu se uznává." },
+    { "id": "PV-3", "kdyz": { "kategorieVady": "neurčitelná" }, "pak": "Sporné", "popis": "Neurčitelnou vadu po prvním roce posuzuje vedoucí." },
+    { "id": "PV-4", "kdyz": { "kategorieVady": "nesprávné užívání", "dniOdNakupu": "<365" }, "pak": "Sporné", "popis": "Nesprávné užívání v prvním roce posuzuje vedoucí." },
+    { "id": "PV-5", "kdyz": { "kategorieVady": "nesprávné užívání" }, "pak": "Návrh zamítnout", "popis": "Poškození nesprávným užíváním po prvním roce od nákupu." },
+    { "id": "PV-6", "kdyz": { "kategorieVady": "opotřebení" }, "pak": "Návrh zamítnout", "popis": "Běžné opotřebení není vadou zboží." }
+  ]
+}

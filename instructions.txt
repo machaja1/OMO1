@@ -1,0 +1,266 @@
+Vytvoř webovou aplikaci s využitím node.js dle následujících požadavků + pridat text z výstupu úkolu 5
+
+//mozna bude potreba prihlasit se pod jinym githubem
+
+//command: Set-ExecutionPolicy RemoteSigned - scope CurrentUser
+//v chatu potom dát "Vytvoř aplikaci dle instructions.txt"
+//odssouhlasit vše, pokud nefunguje, napsat mu ať opraví
+
+==================== VÝSTUP ÚKOLU 5 ====================
+
+Ú5 – Základní analytické zadání aplikace
+
+Vojtěch Kocourek, Jan Macháček
+
+M – Must; S – Should; C – Could; W – Won’t
+
+## 1. Katalog funkčních požadavků
+
+| ID | Popis požadavku | Zdroj | Prio | Vazba na úkol v TO-BE |
+|---|---|---|---|---|
+| FR-01 | Prodavač založí nový případ. Zadá zákazníka (jméno, kontakt) a zboží (čárový kód, model, velikost). Systém přidělí případu číslo a uloží datum a čas uplatnění. | KP1 | M | Založit případ v evidenci reklamací (Task_ZalozitPripad) |
+| FR-02 | Systém najde nákup podle čísla účtenky (papírové i digitální). Doplní datum nákupu, cenu a dodavatele. | P3 | M | Dohledat nákup (Task_DohledatNakup) |
+| FR-03 | Když zákazník nemá účtenku a platil kartou, systém najde nákup podle data, částky a posledních 4 číslic karty. Zobrazí všechny nákupy, které odpovídají. | P3 | M | Zjistit způsob a údaje o platbě (Task_ZjistitPlatbu), Dohledat nákup (Task_DohledatNakup) |
+| FR-04 | Když se nákup nenajde, prodavač posoudí jiný doklad o koupi a zapíše, zda koupi uznal. Pokud ne, případ jde k zamítnutí. | P3 | S | Posoudit jiný doklad o koupi (Task_JinyDoklad) |
+| FR-05 | Prodavač zadá důvod (vada / velikost / nechce), co zákazník chce (peníze / výměna) a zda je zboží nenošené. Počet dní od nákupu dopočítá systém. | KP1 | M | Zjistit důvod a zkontrolovat stav zboží (Task_ZjistitDuvod) |
+| FR-06 | Systém podle DMN tabulky určí, jak případ vyřídit: výměna, vratka, reklamace vady, nebo zamítnutí. Ukáže i pravidlo, podle kterého rozhodl. | KP1, Ú4 | M | Určit způsob vyřízení (Task_UrcitZpusob) |
+| FR-07 | Systém zjistí, zda je požadovaná velikost skladem. Pokud ne, nabídne jiné modely na skladě v podobné ceně (±10 %). | P2 | M | Ověřit dostupnost zboží (Task_OveritDostupnost), Navrhnout jiné zboží (Task_NavrhnoutJine) |
+| FR-08 | Prodavač pošle skladníkovi v aplikaci požadavek na 2–3 velikosti. Skladník ho uvidí na svém zařízení a potvrdí, že páry přinesl. | P2 | S | Zaslat požadavek skladníkovi (Task_Pozadavek), Přinést 2–3 páry (Task_PrinestZbozi) |
+| FR-09 | Zatímco skladník nese páry, prodavač zapíše původní pár do evidence (stav, poznámka). | P2 | M | Převzít původní pár do evidence (Task_PrevzitPuvodni) |
+| FR-10 | Systém vystaví a vytiskne výměnný doklad (původní a nové zboží, případný doplatek). | Ú4 | M | Vystavit výměnný doklad (Task_VystavitDoklad) |
+| FR-11 | Při vratce do 30 dní od nákupu systém nabídne vrácení peněz. Po 30 dnech nabídne jen poukázku v hodnotě zboží. | Ú4 | M | Vrátit peníze (Task_VratitPenize), Vystavit poukázku (Task_VystavitPoukaz) |
+| FR-12 | Systém sám zapíše vrácené peníze nebo poukázku do podkladů pro denní uzávěrku. | Ú4 | M | Zapsat vrácení do podkladů pro uzávěrku (Task_ZapsatVraceni) |
+| FR-13 | Prodavač vybere typ vady z katalogu (výrobní / neurčitelná / nesprávné užívání / opotřebení) a popíše, jak k poškození došlo. | P1 | M | Zjistit způsob poškození a zařadit vadu (Task_ZjistitPoskozeni) |
+| FR-14 | Prodavač sepíše reklamační protokol a přidá aspoň 1 fotku. Systém vytvoří PDF potvrzení pro zákazníka (tisk nebo e-mail). | P1 | M | Sepsat reklamační protokol s fotodokumentací (Task_Protokol) |
+| FR-15 | Systém podle DMN tabulky posoudí vadu: uznat, sporné, nebo návrh na zamítnutí. | P1 | M | Posoudit vadu (Task_PosouditVadu) |
+| FR-16 | Sporné případy a návrhy na zamítnutí jdou vedoucímu. Ten vidí protokol a fotky a rozhodne: uznat, nebo zamítnout. Zamítnutí musí zdůvodnit. | P1 | M | Přezkoumat posouzení (Task_Prezkoumat) |
+| FR-17 | Pokud vedoucí případ do 2 dnů nevyřeší, systém mu pošle připomínku. Úkol zůstává otevřený. | P1 | S | Připomenout lhůtu vyřízení (Boundary_Lhuta, Task_Pripomenout) |
+| FR-18 | Systém vytvoří ze šablony písemné zamítnutí s důvodem a jménem toho, kdo rozhodl. Lze ho vytisknout nebo poslat e-mailem. | P1 | M | Vysvětlit zamítnutí a vydat písemné odůvodnění (Task_VysvetlitZamitnuti) |
+| FR-19 | Když je vada uznána, prodavač potvrdí vrácení peněz. Systém to zapíše do uzávěrky a odepíše zboží ze skladu. | P4 | M | Vrátit peníze za poškozené zboží (Task_VratitPenizeVada), Zapsat reklamaci (Task_ZapsatReklamaci), Odepsat zboží (Task_Odepsat) |
+| FR-20 | Vedoucí pošle uznanou reklamaci dodavateli. Systém připraví e-mail s protokolem a fotkami. | KP2, P4 | M | Postoupit reklamaci dodavateli (Task_Postoupit) |
+| FR-21 | Systém hlídá, zda dodavatel odpoví do 30 dnů. Pokud ne, pošle urgenci, nejvýše 3×. Pak se škoda zaúčtuje jako ztráta. | P4 | S | Časovač 30 dní (Catch_Timeout), Urgovat dodavatele (Task_Urgovat), brána Počet urgencí < 3 |
+| FR-22 | Vedoucí zapíše odpověď dodavatele: dobropis (s částkou), nebo zamítnutí (s důvodem). | P4 | M | Dobropis přijat (Catch_Dobropis), Dodavatel reklamaci zamítl (Catch_Zamitnuto) |
+| FR-23 | Vedoucí zaúčtuje dobropis, nebo škodu jako ztrátu. Systém pak případ uzavře. | KP2 | M | Zaúčtovat dobropis (Task_ZauctovatDobropis), Zaúčtovat škodu (Task_ZauctovatSkodu) |
+| FR-24 | Systém automaticky načítá odpovědi dodavatele z e-mailové schránky. V této verzi je zadává vedoucí ručně (FR-22). | P4 | W | Dobropis přijat (Catch_Dobropis), Dodavatel reklamaci zamítl (Catch_Zamitnuto) |
+
+## 2. Katalog nefunkčních požadavků
+
+| ID | Popis požadavku | Zdroj | Prio | Vazba na úkol v TO-BE |
+|---|---|---|---|---|
+| NFR-01 | Výkon: nákup se najde do 5 s, DMN tabulka se vyhodnotí do 1 s. | P3 | M | Task_DohledatNakup, Task_UrcitZpusob, Task_PosouditVadu |
+| NFR-02 | Použitelnost: zaškolený prodavač založí případ do 2 minut. Formuláře mají jen nutná pole a předvyplněné hodnoty. | Ú4 kap. 4 | M | Task_ZalozitPripad, Task_ZjistitDuvod |
+| NFR-03 | Bezpečnost: každá role vidí a smí jen své. Sporné případy a zaúčtování řeší jen vedoucí. | KP1 | M | Task_Prezkoumat, Task_Zauctovat* |
+| NFR-04 | GDPR: o zákazníkovi se ukládá jen jméno a kontakt. Z karty jen poslední 4 číslice, nikdy celé číslo. | legislativa | M | Task_ZjistitPlatbu, Task_ZalozitPripad |
+| NFR-05 | Audit: každé rozhodnutí se zaznamená – kdo, kdy, co vyšlo a podle kterého pravidla a verze DMN tabulky. | P1 | M | Task_UrcitZpusob, Task_PosouditVadu, Task_Prezkoumat |
+| NFR-06 | Zákonná lhůta: systém ukazuje, kolik dní zbývá do 30denní lhůty na vyřízení reklamace, a 5 dní předem upozorní vedoucího. | P1 | C | Task_Prezkoumat |
+| NFR-07 | Změny pravidel: DMN tabulky jdou upravit bez zásahu do kódu aplikace. | Ú4 kap. 4 | C | Task_UrcitZpusob, Task_PosouditVadu |
+| NFR-08 | Platforma: webová aplikace pro PC u pokladny i tablet (od šířky 768 px), v češtině. | – | M | všechny User Tasks |
+| NFR-09 | Dostupnost: 99 % v otevírací době. Když nefunguje pokladní systém, jde případ založit a nákup doplnit později. | P3 | S | Task_DohledatNakup |
+| NFR-10 | Archivace: protokoly, fotky a písemnosti se uchovávají aspoň 3 roky od uzavření případu. | legislativa | S | Task_Protokol, Task_VysvetlitZamitnuti |
+
+## 3. Případy užití
+
+### UC-01 Založit případ a ověřit nákup
+
+| Položka | Popis |
+|---|---|
+| Aktér | Prodavač; systém komunikuje s pokladním systémem |
+| User Task | Založit případ v evidenci reklamací (Task_ZalozitPripad). Po něm systém sám dohledá nákup (Task_DohledatNakup) a určí způsob vyřízení (Task_UrcitZpusob). |
+| Spouštěč | Zákazník přichází na prodejnu se zbožím (Start_Reklamace) |
+| Předpoklady | Prodavač je přihlášený a má od zákazníka zboží a doklad (pokud ho zákazník má). |
+| Hlavní scénář | 1. Prodavač zvolí „Nový případ“ a zadá jméno a kontakt zákazníka. <br> 2. Načte čárový kód (EAN) zboží; systém doplní model, velikost a dodavatele. <br> 3. Zadá číslo účtenky (papírové či digitální). <br> 4. Systém dohledá nákup a zobrazí datum nákupu a cenu. <br> 5. Prodavač zadá důvod, co zákazník chce a zda je zboží nenošené. <br> 6. Systém spočítá dny od nákupu a ukáže, jak případ vyřídit. <br> 7. Systém případ uloží a otevře další krok podle výsledku. |
+| Alternativy | 3a. Zákazník nemá účtenku, platil kartou: prodavač zadá datum, částku a poslední 4 číslice karty. Systém ukáže odpovídající nákupy a prodavač vybere ten správný. <br> 4a. Nákup se nenašel nebo zákazník platil hotově: prodavač posoudí jiný doklad. Pokud koupi uzná, pokračuje krokem 5. Pokud ne, případ jde k písemnému zamítnutí. <br> 4b. Pokladní systém nefunguje: případ se uloží jako „Čeká na ověření nákupu“ a nákup se doplní později. |
+| Výsledek | Případ je založený, nákup je ověřený a je jasné, jak ho vyřídit (výměna / vratka / reklamace vady / zamítnutí). |
+
+### UC-02 Vyřídit výměnu velikosti
+
+| Položka | Popis |
+|---|---|
+| Aktér | Prodavač (primární), Skladník |
+| User Task | Zaslat požadavek skladníkovi (Task_Pozadavek), Převzít původní pár do evidence (Task_PrevzitPuvodni), Vystavit výměnný doklad (Task_VystavitDoklad) |
+| Spouštěč | DMN vrátil „Výměna zboží“ |
+| Předpoklady | Systém rozhodl o výměně a skladová evidence funguje. |
+| Hlavní scénář | 1. Systém zjistí, že požadovaná velikost je skladem. <br> 2. Prodavač vybere 2–3 velikosti a odešle požadavek skladníkovi. <br> 3. Mezitím prodavač zapíše původní pár do evidence. <br> 4. Skladník přinese páry a v aplikaci to potvrdí. <br> 5. Jeden pár zákazníkovi sedí, prodavač ho vybere. <br> 6. Systém vystaví výměnný doklad a vytiskne ho. <br> 7. Skladník vrátí původní a vyzkoušené páry na sklad a potvrdí to. Případ je vyřízený. |
+| Alternativy | 1a. Velikost není skladem: systém nabídne jiné modely v podobné ceně. Když si zákazník vybere, pokračuje se krokem 2. Když ne, nabídne se vratka. <br> 5a. Žádný pár nesedí: skladník vrátí páry na sklad a případ se řeší jako vratka. |
+| Výsledek | Zákazník odchází s novým zbožím a výměnným dokladem. Stav skladu odpovídá skutečnosti. |
+
+### UC-03 Sepsat reklamační protokol a posoudit vadu
+
+| Položka | Popis |
+|---|---|
+| Aktér | Prodavač |
+| User Task | Sepsat reklamační protokol s fotodokumentací (Task_Protokol). Po něm systém sám posoudí vadu (Task_PosouditVadu). |
+| Spouštěč | DMN vrátil „Reklamace vady“ |
+| Předpoklady | Systém rozhodl, že jde o reklamaci vady. |
+| Hlavní scénář | 1. Prodavač vybere typ vady z katalogu a popíše, jak k poškození došlo. <br> 2. Přidá aspoň 1 fotku (z tabletu nebo jako soubor). <br> 3. Uloží protokol. Systém vytvoří potvrzení o uplatnění reklamace a prodavač ho vytiskne nebo pošle zákazníkovi e-mailem. <br> 4. Systém posoudí vadu podle DMN tabulky. <br> 5. Vada je uznána: prodavač potvrdí vrácení peněz. Systém to zapíše do uzávěrky, odepíše zboží a předá případ vedoucímu, aby ho poslal dodavateli. |
+| Alternativy | 2a. Bez fotky nejde protokol uložit, systém zobrazí chybu. <br> 4a. Výsledek je „Sporné“ nebo „Návrh zamítnout“: případ jde vedoucímu k rozhodnutí a zákazník se dozví, že mu dají vědět. |
+| Výsledek | Protokol s fotkami existuje, zákazník má potvrzení a vada je posouzená. |
+
+## 4. Datové entity a atributy
+
+PK = primární klíč, FK = cizí klíč; tučně proměnné procesu použité v DMN.
+
+### 4.1 Případ (Reklamace)
+
+Hlavní entita – jeden záznam na každou reklamaci. Vzniká při založení případu.
+
+| Atribut | Typ | Popis |
+|---|---|---|
+| id | int, PK | Číslo případu |
+| zakaznik_id | FK | Zákazník |
+| polozka_id | FK | Reklamované zboží |
+| nakup_id | FK, nullable | Dohledaný nákup z pokladního systému |
+| datum_uplatneni | datetime | Kdy zákazník reklamaci uplatnil (od toho běží 30denní lhůta) |
+| zpusob_overeni_nakupu | enum | Jak byl nákup ověřen: účtenka / digitální účtenka / karta / jiný doklad |
+| duvod | enum | vada / velikost / nechce |
+| pozadavek | enum | peníze / výměna |
+| zboziNenosene | bool | Stav zboží při převzetí |
+| dniOdNakupu | int (vypočtený) | datum_uplatneni – datum_nakupu |
+| zpusobVyrizeni | enum | Jak případ vyřídit (výsledek DMN): Zamítnout / Reklamace vady / Vratka / Výměna zboží |
+| stav | enum | Kde případ právě je: Založen / Výměna / Vratka / Reklamace vady / Ke schválení / Zamítnuto / U dodavatele / Uzavřen |
+| zalozil_id | FK Uživatel | Kdo případ založil |
+
+### 4.2 Zákazník
+
+Minimální údaje podle NFR-04.
+
+| Atribut | Typ | Popis |
+|---|---|---|
+| id | int, PK |  |
+| jmeno | string | Jméno a příjmení |
+| email | string, nullable | Pro zaslání dokumentů |
+| telefon | string, nullable |  |
+
+### 4.3 Nákup a položka (čteno z pokladního systému)
+
+Údaje o nákupu převzaté z pokladního systému. Hlavní zdroj dat zůstává v pokladně.
+
+| Atribut | Typ | Popis |
+|---|---|---|
+| nakup.id_pokladna | string | ID transakce v pokladním systému |
+| nakup.datum | date | Datum nákupu |
+| nakup.zpusob_platby | enum | hotově / karta |
+| nakup.karta_posl4 | char(4), nullable | Poslední 4 číslice karty |
+| polozka.ean | string(13) | Kód zboží |
+| polozka.model, velikost | string, decimal |  |
+| polozka.cena | decimal | Prodejní cena v Kč |
+| polozka.dodavatel_id | FK | Dodavatel |
+
+### 4.4 Kategorie vady (katalog vad)
+
+Seznam typů vad, ze kterého prodavač vybírá.
+
+| Atribut | Typ | Popis |
+|---|---|---|
+| kod | string, PK | Např. VYR-01 |
+| kategorieVady | enum | výrobní vada / neurčitelná / nesprávné užívání / opotřebení |
+| nazev, popis | string, text | Popis a příklady vady |
+
+### 4.5 Reklamační protokol a fotografie
+
+Vzniká v Task_Protokol.
+
+| Atribut | Typ | Popis |
+|---|---|---|
+| id | int, PK |  |
+| pripad_id | FK |  |
+| kategorie_vady_kod | FK | Zařazení podle katalogu |
+| popis_poskozeni | text | Jak k poškození došlo |
+| fotografie[] | soubor (JPEG/PNG) | Min. 1 kus |
+| vysledekPosouzeni | enum | Výsledek posouzení vady (DMN): Uznat / Sporné / Návrh zamítnout |
+
+### 4.6 Rozhodnutí
+
+Záznam každého rozhodnutí (DMN tabulky i vedoucího), aby šlo zpětně dohledat, proč se tak rozhodlo.
+
+| Atribut | Typ | Popis |
+|---|---|---|
+| id | int, PK |  |
+| pripad_id | FK |  |
+| typ | enum | Kdo rozhodoval: DMN způsob vyřízení / DMN posouzení vady / vedoucí |
+| vysledek | string |  |
+| pravidlo_id, verze_dmn | string | U DMN: ID pravidla a verze tabulky |
+| oduvodneni | text | Povinné u zamítnutí vedoucím |
+| rozhodl_id, cas | FK, datetime |  |
+
+### 4.7 Doklad
+
+Vydávané písemnosti.
+
+| Atribut | Typ | Popis |
+|---|---|---|
+| id | int, PK |  |
+| pripad_id | FK |  |
+| typ | enum | Jaký papír byl vydán: potvrzení o uplatnění / výměnný doklad / poukázka / písemné zamítnutí |
+| castka | decimal, nullable | U poukázky a výměny |
+| soubor_pdf | soubor |  |
+| vydano | datetime |  |
+
+### 4.8 Dodavatel, postoupení a urgence
+
+Podpora větve vymáhání u dodavatele.
+
+| Atribut | Typ | Popis |
+|---|---|---|
+| dodavatel: id, nazev, email_reklamace | int, string |  |
+| postoupeni: id, pripad_id, odeslano | int, FK, datetime | Task_Postoupit |
+| postoupeni.pocetUrgenci | int (0–3) | Kolikrát už jsme dodavatele urgovali (0–3) |
+| postoupeni.odpoved | enum, nullable | dobropis / zamítnuto / bez odpovědi |
+| postoupeni.castka_dobropisu | decimal, nullable |  |
+| postoupeni.zauctovano_jako | enum | dobropis / ztráta |
+
+### 4.9 Uživatel
+
+Pracovník prodejny.
+
+| Atribut | Typ | Popis |
+|---|---|---|
+| id | int, PK |  |
+| jmeno | string |  |
+| role | enum | prodavač / skladník / vedoucí |
+| login, heslo_hash | string | Přihlašovací údaje |
+
+## 5. Automatické kroky a rozhraní pro Service Tasky
+
+### 5.1 Service Tasky
+
+| Prvek TO-BE | Vstup | Výstup / chování | Rozhraní | Při chybě |
+|---|---|---|---|---|
+| Dohledat nákup (Task_DohledatNakup), Service Task | Číslo účtenky, nebo datum + částka + poslední 4 číslice karty; EAN zboží | Nalezený nákup (datum, cena, dodavatel), nebo „nenalezeno“ | IF-01 | Po 5 s bez odpovědi se případ uloží jako „Čeká na ověření“; prodavač může posoudit jiný doklad |
+| Ověřit dostupnost (Task_OveritDostupnost), Service Task | model, velikost, cenová kategorie | Počet kusů skladem a seznam podobných modelů | IF-03 | Prodavač ověří sklad ručně a výsledek zapíše |
+| Zapsat vrácení / reklamaci do uzávěrky (Task_ZapsatVraceni, Task_ZapsatReklamaci) | Částka, typ (peníze / poukázka) a číslo případu | záznam v podkladech pro denní uzávěrku | IF-02 | Opakování 3×, poté úkol vedoucímu |
+| Připomenout lhůtu (Boundary_Lhuta P2D → Task_Pripomenout) | Úkol vedoucího otevřený déle než 2 dny | notifikace vedoucímu; úkol se nepřeruší | IF-04 | – |
+| Odepsat zboží (Task_Odepsat), Service Task | EAN, počet 1, důvod „reklamace“ | odpis ze skladové evidence | IF-03 | Opakování, poté úkol vedoucímu |
+
+### 5.2 Rozhraní
+
+| ID | Systém | Operace (návrh) | Data |
+|---|---|---|---|
+| IF-01 | Pokladní systém – prodeje (čtení) | GET /sales?receipt={cislo}; GET /sales?date={d}&amount={a}&card4={c}&ean={e} | id transakce, datum, platba, položky (EAN, cena) |
+| IF-02 | Pokladní systém – uzávěrka (zápis) | POST /closing-entries | případ, typ, částka, čas |
+| IF-03 | Skladová evidence | GET /stock?model={m}&size={s}; GET /stock/alternatives?priceFrom&priceTo&size; POST /stock/writeoff; POST /stock/return | EAN, velikost, počet, cena |
+| IF-04 | Notifikace v aplikaci | push do fronty úkolů role | připomínka vedoucímu |
+
+## 6. Akceptační kritéria
+
+| ID | Požadavek | Za předpokladu / Když / Pak |
+|---|---|---|
+| AK-01 | FR-01 | Když prodavač vyplní zákazníka a EAN a uloží, vznikne případ s vlastním číslem, stavem „Založen“ a časem uplatnění. |
+| AK-02 | FR-02, NFR-01 | Když prodavač zadá číslo existující účtenky, systém do 5 s ukáže datum nákupu, cenu a dodavatele. |
+| AK-03 | FR-03 | Když prodavač zadá datum, částku a poslední 4 číslice karty, systém ukáže všechny odpovídající nákupy s daným zbožím. Celé číslo karty nejde zadat ani uložit. |
+| AK-04 | FR-04 | Když prodavač u jiného dokladu zvolí „koupě neprokázána“, případ jde k písemnému zamítnutí. |
+| AK-05 | FR-06 | Vada 730 dní po nákupu → Reklamace vady. Vada 731 dní po nákupu → Zamítnout. |
+| AK-06 | FR-06 | Nenošené zboží, špatná velikost, zákazník chce peníze: 30. den → Vratka, 31. den → Výměna zboží. |
+| AK-07 | FR-06 | Nenošené zboží, zákazník ho nechce a chce výměnu: 90. den → Výměna zboží. 91. den nebo nošené zboží → Zamítnout. |
+| AK-08 | FR-07 | Když požadovaná velikost není skladem, systém nabídne jen modely, které skladem jsou a stojí ±10 % původní ceny. |
+| AK-09 | FR-08, FR-09 | Když prodavač odešle požadavek na 2–3 velikosti, skladník ho do 5 s uvidí. Prodavač mezitím může zapisovat původní pár. |
+| AK-10 | FR-11 | Při vratce po 30 dnech od nákupu systém nenabídne vrácení peněz, jen poukázku v hodnotě zboží. |
+| AK-11 | FR-14 | Protokol bez fotky nejde uložit. S fotkou systém vytvoří PDF potvrzení s číslem případu. |
+| AK-12 | FR-15 | Neurčitelná vada: 364. den → Uznat, 365. den → Sporné. Nesprávné užívání: 364. den → Sporné, 365. den → Návrh zamítnout. Výrobní vada → vždy Uznat. Opotřebení → vždy Návrh zamítnout. |
+| AK-13 | FR-16, NFR-03 | Sporný případ se objeví u vedoucího a prodavač ho rozhodnout nemůže. Zamítnutí nejde potvrdit bez odůvodnění. |
+| AK-14 | FR-17 | Když je úkol vedoucího otevřený 48 hodin, přijde mu právě jedna připomínka a úkol zůstane otevřený. |
+| AK-15 | FR-18 | Každý zamítnutý případ má vydané PDF s písemným zamítnutím a vyplněným důvodem. |
+| AK-16 | FR-19 | Po vrácení peněz za uznanou vadu je záznam v uzávěrce a ve skladu je o 1 kus méně. |
+| AK-17 | FR-20, FR-21 | Každá uznaná reklamace je poslaná dodavateli. Když 30 dní neodpoví, odejde urgence. Po třetí urgenci už systém další neposílá a nabídne zaúčtování ztráty. |
+| AK-18 | NFR-05 | U každého rozhodnutí DMN tabulky je v záznamech uloženo, co vstoupilo, co vyšlo, podle kterého pravidla a jaké verze tabulky. |
+

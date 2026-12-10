@@ -1,0 +1,21 @@
+{
+  "name": "omo1-reklamace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Evidence reklamací, výměn a vratek pro prodejnu obuvi",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test",
+    "reset": "node src/reset.js"
+  },
+  "dependencies": {
+    "dejavu-fonts-ttf": "^2.37.3",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "pdfkit": "^0.21.0"
+  }
+}
